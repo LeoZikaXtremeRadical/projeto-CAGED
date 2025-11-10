@@ -1,0 +1,15 @@
+{
+  "name": "discord-site-notifier",
+  "version": "1.0.0",
+  "description": "Bot do Discord que notifica mudanças em um site",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.0.0",
+    "node-fetch": "^3.0.0",
+    "cheerio": "^1.0.0-rc.12"
+  }
+}
