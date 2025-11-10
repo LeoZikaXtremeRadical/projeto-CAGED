@@ -31,24 +31,29 @@ async function verificar() {
         // 2. Carregar o HTML para análise com Cheerio
         const $ = cheerio.load(html);
 
-        // 3. Encontrar o texto do mês de referência
-        // Seletor CSS atual: Tenta pegar o texto em negrito dentro do 'callout' (caixa de destaque).
-        // Se o site mudar, este seletor DEVE ser alterado.
-        const textoMes = $(".callout > p strong").text().trim(); 
-
-        if (!textoMes) {
-            console.log("⚠️ Não foi possível encontrar o mês de referência com o seletor atual. Verifique o HTML do site.");
+        // 3. Encontrar a frase do mês com o SELETOR EXATO: div.info-title
+        const novoValor = $("div.info-title").first().text().trim();
+        
+        if (!novoValor) {
+            console.log("⚠️ Não foi possível encontrar a frase do mês com o seletor 'div.info-title'. Verifique se o HTML do site mudou.");
             return;
         }
 
-        console.log(`Mês de referência atual encontrado: ${textoMes}`);
+        console.log(`Valor atual encontrado no site: ${novoValor}`);
 
-        if (ultimoValor && ultimoValor !== textoMes) {
+        // O bot só notifica se o valor inicial (primeira leitura) não estiver vazio
+        // E se o novo valor for diferente do último valor registrado
+        if (ultimoValor && ultimoValor !== novoValor) {
             const canal = await client.channels.fetch(channelId);
-            await canal.send(`⚠️ **ALERTA CAGED:** O mês de referência do Novo CAGED mudou! Novo mês: **${textoMes}**`);
+            await canal.send(`🚨 **ALERTA CAGED:** A referência no site mudou! 
+            
+            **Valor Anterior:** ${ultimoValor}
+            **Novo Valor:** ${novoValor}
+            
+            Confira: ${urlCaged}`);
         }
 
-        ultimoValor = textoMes;
+        ultimoValor = novoValor;
 
     } catch (error) {
         console.error("🔴 Erro na verificação do CAGED:", error);
